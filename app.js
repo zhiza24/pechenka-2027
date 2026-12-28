@@ -693,27 +693,34 @@
     showScreen('treats');
   });
 
-  // Close game button on all screens: go back where user came from
+  // Close game button on all screens: stop media and show exit instructions
+  function returnToGame() {
+    var m = $('exitModal');
+    if (m) m.hidden = true;
+    var active = document.querySelector('.vid.show') || vids[0];
+    if (active && active.src) {
+      active.muted = !soundOn;
+      active.play().catch(function () {});
+    }
+  }
   if ($('closeGameBtn')) {
     $('closeGameBtn').addEventListener('click', function () {
       clearTimeout(feedTimer);
       clearTimeout(cookieTimer);
       vids.forEach(function (v) { try { v.pause(); v.muted = true; } catch (e) {} });
-      if (window.history.length > 1) {
-        window.history.back();
-        return;
-      }
-      try { window.close(); } catch (e) {}
-      if (document.referrer) {
-        window.location.href = document.referrer;
-        return;
-      }
-      resetResultVisual();
-      treatBusy = false;
-      state = 'intro';
-      shade(false);
-      showVideo('intro', { loop: true });
-      showScreen('intro');
+      var m = $('exitModal');
+      if (m) m.hidden = false;
+    });
+  }
+  if ($('exitReturnBtn')) {
+    $('exitReturnBtn').addEventListener('click', returnToGame);
+  }
+  if ($('exitModalClose')) {
+    $('exitModalClose').addEventListener('click', returnToGame);
+  }
+  if ($('exitModal')) {
+    $('exitModal').addEventListener('click', function (e) {
+      if (e.target === $('exitModal')) returnToGame();
     });
   }
 
