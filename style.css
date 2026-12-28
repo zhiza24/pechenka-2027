@@ -656,3 +656,28 @@ button { font-family: inherit; cursor: pointer; }
   0%, 100% { box-shadow: 0 4px 14px rgba(0, 0, 0, .5), 0 0 12px rgba(247, 207, 84, .55); transform: translateY(0); }
   50% { box-shadow: 0 6px 18px rgba(0, 0, 0, .55), 0 0 22px rgba(255, 224, 115, .88); transform: translateY(-1.5px); }
 }
+
+
+/* v18: exit modal when tapping close button */
+.exit-card {
+  max-width: 320px;
+  padding: 28px 20px 22px;
+  text-align: center;
+}
+.exit-title {
+  margin: 0 0 10px;
+  font-family: 'Yeseva One', serif;
+  font-size: 24px;
+  color: #ffe6a3;
+}
+.exit-text {
+  margin: 0 0 18px;
+  font-size: 16px;
+  line-height: 1.45;
+  color: #fff6df;
+}
+.exit-return-btn {
+  width: 100%;
+  padding: 13px 18px;
+  font-size: 16px;
+}

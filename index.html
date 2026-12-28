@@ -16,7 +16,7 @@
 <link rel="preload" as="image" href="media/intro_poster.jpg">
 <link rel="preload" as="image" href="img/cookie_whole.png">
 <link rel="preload" as="image" href="img/cookie_cracked.png">
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
 <div class="page-bg" aria-hidden="true"></div>
@@ -159,7 +159,17 @@
   </div>
 </div>
 
+
+<div class="modal" id="exitModal" hidden>
+  <div class="modal-card exit-card">
+    <button class="modal-close" id="exitModalClose" type="button" aria-label="Вернуться в игру">✕</button>
+    <p class="exit-title">Игра закрыта</p>
+    <p class="exit-text">Чтобы выйти, смахни экран снизу вверх или закрой вкладку браузера.</p>
+    <button class="gold-btn exit-return-btn" id="exitReturnBtn" type="button">Вернуться в игру</button>
+  </div>
+</div>
+
 <script src="predictions.js?v=13"></script>
-<script src="app.js?v=16"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>
