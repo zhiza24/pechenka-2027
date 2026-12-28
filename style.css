@@ -628,3 +628,31 @@ button { font-family: inherit; cursor: pointer; }
   transition: opacity .36s ease;
 }
 .video-veil.on { opacity: .98; }
+
+
+/* v17: top-left donate coin + brighter gold borders on top bar circles */
+.sound-btn,
+.close-game-btn {
+  border: 2px solid #ffd866;
+  background: rgba(4, 24, 19, .74);
+  color: #fff2be;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .48), 0 0 12px rgba(255, 216, 102, .58), inset 0 0 6px rgba(255, 224, 120, .24);
+}
+.sound-btn.off {
+  opacity: 1;
+}
+.donate-coin {
+  position: absolute;
+  z-index: 32;
+  top: calc(env(safe-area-inset-top, 0px) + 9px);
+  left: 10px;
+}
+.coin-disc {
+  width: 44px;
+  height: 44px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .5), 0 0 14px rgba(255, 216, 102, .65);
+}
+@keyframes coinGlow {
+  0%, 100% { box-shadow: 0 4px 14px rgba(0, 0, 0, .5), 0 0 12px rgba(247, 207, 84, .55); transform: translateY(0); }
+  50% { box-shadow: 0 6px 18px rgba(0, 0, 0, .55), 0 0 22px rgba(255, 224, 115, .88); transform: translateY(-1.5px); }
+}
