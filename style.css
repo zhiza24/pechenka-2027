@@ -23,6 +23,7 @@ button { font-family: inherit; cursor: pointer; }
 
 .stage {
   position: relative;
+  height: 100vh;
   height: 100dvh;
   width: 100%;
   margin: 0 auto;
@@ -31,6 +32,8 @@ button { font-family: inherit; cursor: pointer; }
 }
 @media (min-aspect-ratio: 3/4) {
   .stage {
+    width: 56.25vh;
+    width: min(100vw, calc(100vh * 9 / 16));
     width: min(100vw, calc(100dvh * 9 / 16));
     box-shadow: 0 0 0 1px rgba(246, 207, 106, .35), 0 30px 80px rgba(0, 0, 0, .6);
   }
