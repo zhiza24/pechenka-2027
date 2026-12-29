@@ -2,12 +2,12 @@
   'use strict';
 
   var MEDIA = {
-    intro:  { src: 'media/intro.mp4?v=13',        poster: 'media/intro_poster.jpg' },
-    carrot: { src: 'media/feed_carrot.mp4?v=13',  poster: 'media/carrot_poster.jpg' },
-    apple:  { src: 'media/feed_apple.mp4?v=13',   poster: 'media/apple_poster.jpg' },
-    oats:   { src: 'media/feed_oats.mp4?v=13',    poster: 'media/oats_poster.jpg' },
-    cookie: { src: 'media/cookie_reveal.mp4?v=13', poster: 'media/cookie_poster.jpg' },
-    outro:  { src: 'media/outro.mp4?v=13',        poster: 'media/outro_poster.jpg' }
+    intro:  { src: 'media/intro.mp4?v=23',        poster: 'media/intro_poster.jpg' },
+    carrot: { src: 'media/feed_carrot.mp4?v=23',  poster: 'media/carrot_poster.jpg' },
+    apple:  { src: 'media/feed_apple.mp4?v=23',   poster: 'media/apple_poster.jpg' },
+    oats:   { src: 'media/feed_oats.mp4?v=23',    poster: 'media/oats_poster.jpg' },
+    cookie: { src: 'media/cookie_reveal.mp4?v=23', poster: 'media/cookie_poster.jpg' },
+    outro:  { src: 'media/outro.mp4?v=23',        poster: 'media/outro_poster.jpg' }
   };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -19,6 +19,19 @@
   var chosenSphere = null;
   var feedTimer = null;
   var cookieTimer = null;
+  // Не обрывать ролик на медленном устройстве: дальше идем, только если он совсем не движется
+  function waitVideo(getV, setTimer, first, next) {
+    var last = -1;
+    function check() {
+      var v = getV();
+      if (v && !v.ended && v.currentTime > last + 0.05) {
+        last = v.currentTime;
+        if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+        setTimer(setTimeout(check, 8000));
+      } else next();
+    }
+    setTimer(setTimeout(check, first));
+  }
 
   // ---------- sound ----------
   var actx = null;
@@ -145,6 +158,9 @@
     var nxt = vids[1 - active];
     nxt.onended = null;
     nxt.loop = false;
+    nxt._priming = true;
+    m.locked = true;
+    stopPreload();
     nxt.poster = m.poster;
     if (nxt.getAttribute('src') !== m.src) {
       nxt.setAttribute('src', m.src);
@@ -155,13 +171,13 @@
     var p = nxt.play();
     if (p && p.then) {
       p.then(function () {
-        try { nxt.pause(); nxt.currentTime = 0; } catch (e) {}
+        if (nxt._priming) { try { nxt.pause(); nxt.currentTime = 0; } catch (e) {} }
       }).catch(function () {
         nxt.muted = true;
         var p2 = nxt.play();
         if (p2 && p2.then) {
           p2.then(function () {
-            try { nxt.pause(); nxt.currentTime = 0; } catch (e) {}
+            if (nxt._priming) { try { nxt.pause(); nxt.currentTime = 0; } catch (e) {} }
           }).catch(function () {});
         }
       });
@@ -174,6 +190,8 @@
     var cur = vids[active];
     var nxt = vids[1 - active];
     nxt.onended = null;
+    nxt._priming = false;
+    m.locked = true;
     nxt._onendFired = false;
     nxt._onendCb = opts.onend || null;
     nxt.loop = !!opts.loop;
@@ -257,13 +275,36 @@
     return nxt;
   }
 
-  // preload other clips quietly
-  function preloadAll() {
-    ['carrot', 'apple', 'oats', 'cookie', 'outro'].forEach(function (k) {
-      var l = document.createElement('link');
-      l.rel = 'preload'; l.as = 'video'; l.href = MEDIA[k].src;
-      document.head.appendChild(l);
+  // Остальные ролики скачиваются целиком заранее, по одному, чтобы не подвисали при показе
+  var preQueue = ['carrot', 'apple', 'oats', 'cookie', 'outro'];
+  var preCtl = null, preStarted = false, preTimer = null;
+  function preloadAll() { preStarted = true; preNext(); }
+  function preNext() {
+    clearTimeout(preTimer);
+    if (!preStarted || preCtl || !preQueue.length || !window.fetch || !window.AbortController) return;
+    var v = vids[active];
+    if (v && !v.paused && v.readyState < 4) { preTimer = setTimeout(preNext, 1500); return; }
+    var k = preQueue[0], m = MEDIA[k];
+    if (m.locked) { preQueue.shift(); preNext(); return; }
+    var ctl = preCtl = new AbortController();
+    fetch(m.src, { signal: ctl.signal }).then(function (r) {
+      if (r.status !== 200) throw new Error('load');
+      return r.blob();
+    }).then(function (bl) {
+      if (!m.locked) m.src = URL.createObjectURL(bl);
+      preQueue = preQueue.filter(function (x) { return x !== k; });
+      if (preCtl === ctl) preCtl = null;
+      preNext();
+    }).catch(function () {
+      if (preCtl === ctl) preCtl = null;
+      clearTimeout(preTimer);
+      preTimer = setTimeout(preNext, 3000);
     });
+  }
+  // Угощение выбрано: лишнее не качаем, канал отдаем текущему ролику
+  function stopPreload() {
+    preQueue = preQueue.filter(function (x) { return x === 'cookie' || x === 'outro'; });
+    if (preCtl) preCtl.abort();
   }
 
   // ---------- screens ----------
@@ -327,9 +368,9 @@
     flyTreat(treat, fromEl, function () {
       hideAllScreens();
       state = 'feeding';
-      showVideo(treat, { loop: false, onend: goSphere });
+      var fv = showVideo(treat, { loop: false, onend: goSphere });
       setTimeout(function () { $('nextBtn').hidden = false; }, 900);
-      feedTimer = setTimeout(goSphere, 34000);
+      waitVideo(function () { return fv; }, function (t) { feedTimer = t; }, 34000, goSphere);
     });
   }
   function flyTreat(treat, fromEl, done) {
@@ -570,7 +611,7 @@
         startReveal();
       }
     });
-    cookieTimer = setTimeout(startReveal, 27000);
+    waitVideo(function () { return cv; }, function (t) { cookieTimer = t; }, 27000, startReveal);
   }
 
   // ---------- step 4: reveal ----------
