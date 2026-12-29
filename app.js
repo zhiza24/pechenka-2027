@@ -504,7 +504,7 @@
     spheresBox.appendChild(b);
   });
 
-  var DECK_KEY = 'ovca2027_deck_v1';
+  var DECK_KEY = 'ovca2027_deck_v1_80';
   function loadDeckState() {
     try {
       var raw = localStorage.getItem(DECK_KEY);
@@ -582,6 +582,13 @@
     var note = $('note');
     var len = (p.text || '').length + (p.main || '').length;
     note.classList.toggle('long', len > 135);
+    var nt = $('noteText');
+    nt.style.fontSize = '';
+    $('noteMain').hidden = !p.main;
+    requestAnimationFrame(function () {
+      var fs = parseFloat(getComputedStyle(nt).fontSize) || 20;
+      while (note.clientHeight && note.scrollHeight > note.clientHeight + 1 && fs > 14) { fs -= 0.5; nt.style.fontSize = fs + 'px'; }
+    });
   }
 
   function startReveal() {
@@ -811,7 +818,7 @@
     var long = ((p.text || '').length + (p.main || '').length) > 135;
     var fs = long ? 54 : 60;
     blocks.push({ t: p.text || '', f: "800 " + fs + "px 'Nunito', sans-serif", c: '#2a1604', lh: fs * 1.32, wrap: true });
-    blocks.push({ t: p.main || '', f: "800 50px 'Nunito', sans-serif", c: '#3a2208', lh: 66, wrap: true });
+    if (p.main) blocks.push({ t: p.main || '', f: "800 50px 'Nunito', sans-serif", c: '#3a2208', lh: 66, wrap: true });
 
     var linesAll = [];
     blocks.forEach(function (b) {

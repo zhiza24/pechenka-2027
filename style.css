@@ -681,3 +681,8 @@ button { font-family: inherit; cursor: pointer; }
   padding: 13px 18px;
   font-size: 16px;
 }
+
+/* 8 сфер: три ряда */
+.sphere img { max-width: 98px; }
+.sphere-label { min-width: 88%; }
+@media (max-height: 700px) { .sphere img { max-width: 78px; } }
