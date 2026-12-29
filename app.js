@@ -304,7 +304,11 @@
   vids[0].classList.add('show');
   var ip = vids[0].play();
   if (ip && ip.catch) ip.catch(function () {});
-  setTimeout(preloadAll, 1500);
+  // остальные ролики не мешают первому: ждем, пока он загрузится
+  var preloaded = false;
+  function preloadOnce() { if (preloaded) return; preloaded = true; preloadAll(); }
+  vids[0].addEventListener('canplaythrough', preloadOnce, { once: true });
+  setTimeout(preloadOnce, 12000);
 
   $('feedStartBtn').addEventListener('click', function () {
     unlockAudio();
@@ -492,7 +496,7 @@
     b.setAttribute('data-sphere', s.id);
     b.setAttribute('aria-label', s.label);
     var img = document.createElement('img');
-    img.src = 'img/cookie_whole.png';
+    img.src = 'img/cookie_whole.webp';
     img.alt = '';
     img.draggable = false;
     var lab = document.createElement('span');
@@ -780,7 +784,7 @@
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
 
-    var cracked = await loadImg('img/cookie_cracked.png');
+    var cracked = await loadImg('img/cookie_cracked.webp');
     var cw = 900, ch = 900;
     var cx = (W - cw) / 2, cy = 70;
     ctx.save();
